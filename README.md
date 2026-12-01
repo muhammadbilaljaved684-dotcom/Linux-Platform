@@ -31,6 +31,8 @@ My job as junior platform engineer: build a platform that is **recoverable, obse
 
 ## Where I am now
 
+🚚 **Moved the lab to another laptop (1 Dec 2026):** [runbook](docs/runbooks/move-vms-to-another-laptop.md): 5 VMs, one USB stick, the problems and the fixes.
+
 🎬 **The project in 90 seconds:** [linux-platform-so-far.mp4](docs/videos/linux-platform-so-far.mp4) – every phase, the problems I hit and how I fixed them.
 
 🧾 **Cheat sheet:** [what makes a change survive a reboot](docs/persistence-cheatsheet.md)
@@ -99,12 +101,14 @@ linux-platform/
     images/day-01/              screenshots of every result
     videos/                     short animated walk-throughs of the lab
     phases/                     plans for the coming phases
+    runbooks/                   how-tos, e.g. moving the VMs to another laptop
   scripts/
     server-report.sh            health report for one server (ABOUT / GOOD / BAD per block)
     enable-central-logs.sh      sets up central logging on any server (rsyslog, nginx, PostgreSQL, Docker)
     ebpf-report.sh              eBPF: 9 checks in one run – programs, files, CPU, disk, connections, failures
     tcplife.bt                  eBPF: every connection, how long it took, and the ones that failed
     deletesnoop.bt              eBPF: who deleted, renamed or emptied a file
+    windows/lab.ps1             turn all 5 VMs on / off / status with one command (VMware Workstation)
 ```
 
 ## Results
