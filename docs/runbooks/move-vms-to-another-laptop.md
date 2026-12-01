@@ -72,3 +72,13 @@ ping -c 2 192.168.60.20    # app01 reaches stor01
 | 2 GB `.vmem` file copied | db01 was still on | Ctrl+C, `sudo poweroff`, copy again |
 | VMware Library empty | vmrun starts VMs without adding them | File → Open each `.vmx` once |
 | `ping: bad value for option -c` | Linux ping option typed in Windows | Windows: `ping -n 2`; the real test runs inside the VMs |
+
+## Type 1 or type 2 – where the lab can run
+
+![3 ways to run the lab](../images/vm-migration/01-three-ways-to-run-the-lab.png)
+
+Proxmox and ESXi **are** the operating system, so they replace Windows and need a dedicated machine with a network cable. VMware Workstation is a program on Windows and works over Wi-Fi, which is why the lab stays on Workstation for now.
+
+## Reaching the lab from the other laptop
+
+![All the ways to reach the lab](../images/vm-migration/02-ways-to-connect.png)
