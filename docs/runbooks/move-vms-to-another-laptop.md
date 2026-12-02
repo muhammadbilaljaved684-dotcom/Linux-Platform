@@ -82,3 +82,7 @@ Proxmox and ESXi **are** the operating system, so they replace Windows and need 
 ## Reaching the lab from the other laptop
 
 ![All the ways to reach the lab](../images/vm-migration/02-ways-to-connect.png)
+
+## The same move on Proxmox and ESXi
+
+![Moving VMs on 3 platforms](../images/vm-migration/03-migration-on-3-platforms.png)
