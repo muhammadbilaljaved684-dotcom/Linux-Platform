@@ -6,7 +6,7 @@
 | **What moved** | gw01, app01, db01, stor01, svc01, with their snapshots, about 15 GB each |
 | **How** | One VM at a time over a 28.9 GB USB stick (exFAT). The network share between the laptops refused the login. |
 | **Script** | [scripts/windows/lab.ps1](../../scripts/windows/lab.ps1): start, stop or status for all VMs with one command |
-| **Status** | all 5 copied with FAILED 0 · `vmrun list` = 5 running on the Acer ✅ |
+| **Status** | all 5 copied with FAILED 0 · `vmrun list` = 5 running on the Acer ✅ · ThinkPad → Acer (ssh key) → gw01 → all 4 servers answer ✅ |
 
 ![Moving the 5 lab servers to another laptop](../images/vm-migration/00-move-vms-to-new-laptop.png)
 
@@ -86,3 +86,17 @@ Proxmox and ESXi **are** the operating system, so they replace Windows and need 
 ## The same move on Proxmox and ESXi
 
 ![Moving VMs on 3 platforms](../images/vm-migration/03-migration-on-3-platforms.png)
+
+## Working from the other laptop (done 2026-12-02)
+
+| Where | Command | What it tells us |
+|---|---|---|
+| Acer, once (admin) | `Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0; Start-Service sshd; Set-Service sshd -StartupType Automatic` | Windows now accepts ssh logins |
+| Acer, once | Power Options → when I close the lid → Plugged in: **Do nothing** · `powercfg /change standby-timeout-ac 0` | lid closed, charger in → the VMs keep running |
+| ThinkPad, once | `ssh-keygen -t ed25519`, then `type …\id_ed25519.pub \| ssh lab@ACER "more >> C:\ProgramData\ssh\administrators_authorized_keys"` | the key is on the Acer → no password from now on |
+| ThinkPad | `ssh ACER-USER@ACER` | prompt `…@MARYAM` = you are on the Acer |
+| Acer | `vmrun getGuestIPAddress C:\Vms\gw01\gw01.vmx` | gw01's address on VMware's NAT network (192.168.45.x) |
+| ThinkPad | `ssh -J ACER-USER@ACER bilal_001@GW01-NAT-ADDRESS` | straight to gw01 in one step |
+| gw01 | ping loop over .10 .20 .30 .40 | **4 × OK**: the lab network works on the new laptop |
+
+Problems on the way: the Microsoft-account user refused its PIN over ssh (fixed with an ssh key), `SHA256:…` is only the key's fingerprint (the key is the `ssh-ed25519 AAAA…` line in the `.pub` file), and in PowerShell a quoted program path needs `&` in front.
