@@ -1,12 +1,23 @@
 # alertmanager.yml – where alerts go (Phase 5A · Lab 5)
-# For now: alerts are collected, grouped and shown on the Alertmanager page (:9093).
-# Later: add an email / Teams / Telegram receiver here (its secret stays on svc01, never on GitHub).
+# Alerts are grouped and sent by email (Gmail). Nothing secret is in this file:
+#   ALERT_EMAIL     → replaced on svc01 with sed (your address stays off GitHub)
+#   smtp_password   → a file on svc01 only (Gmail app password), mounted read-only
+global:
+  smtp_smarthost: smtp.gmail.com:587          # Gmail's mail server, TLS port
+  smtp_from: ALERT_EMAIL
+  smtp_auth_username: ALERT_EMAIL
+  smtp_auth_password_file: /etc/alertmanager/smtp_password
+  smtp_require_tls: true
+
 route:
-  receiver: lab-ui
-  group_by: [alertname, host]   # one message per problem per server
+  receiver: email
+  group_by: [alertname, host]   # one mail per problem per server
   group_wait: 30s               # wait 30 s to collect related alerts
   group_interval: 5m
   repeat_interval: 4h           # remind every 4 hours while it is still firing
 
 receivers:
-  - name: lab-ui
+  - name: email
+    email_configs:
+      - to: ALERT_EMAIL
+        send_resolved: true     # also mail when the problem is gone
