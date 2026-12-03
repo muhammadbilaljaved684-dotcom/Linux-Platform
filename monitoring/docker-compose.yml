@@ -1,5 +1,7 @@
-# docker-compose.yml – Prometheus on svc01 (Phase 5A · Lab 3, ticket #15)
+# docker-compose.yml – Prometheus + Grafana on svc01 (Phase 5A · Labs 3 and 4)
 # Run on svc01:  cd ~/monitoring && sudo docker compose up -d
+# Grafana's admin password is NOT in this file: it comes from ~/monitoring/.env (never on GitHub):
+#   echo "GF_ADMIN_PASSWORD=choose-your-own" > .env
 services:
   prometheus:
     image: prom/prometheus:v2.53.2          # fixed version (LTS line) – same result every time
@@ -14,5 +16,22 @@ services:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro   # our list of servers (read-only)
       - prom-data:/prometheus               # the history – kept when the container is recreated
 
+  grafana:
+    image: grafana/grafana:11.1.4           # fixed version
+    container_name: grafana
+    restart: unless-stopped
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=${GF_ADMIN_PASSWORD}      # from .env on svc01 only
+      - GF_USERS_ALLOW_SIGN_UP=false
+    ports:
+      - "3000:3000"                         # Grafana web page: http://192.168.60.40:3000
+    volumes:
+      - ./grafana/datasource.yml:/etc/grafana/provisioning/datasources/datasource.yml:ro   # Prometheus already connected
+      - grafana-data:/var/lib/grafana       # dashboards and users survive restarts
+    depends_on:
+      - prometheus
+
 volumes:
   prom-data: {}
+  grafana-data: {}

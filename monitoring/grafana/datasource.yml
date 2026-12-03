@@ -1,0 +1,8 @@
+# Grafana data source – Prometheus on the same Docker network (Phase 5A · Lab 4)
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090      # the container name works as an address inside Docker
+    isDefault: true
