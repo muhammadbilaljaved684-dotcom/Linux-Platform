@@ -1,0 +1,18 @@
+# docker-compose.yml – Prometheus on svc01 (Phase 5A · Lab 3, ticket #15)
+# Run on svc01:  cd ~/monitoring && sudo docker compose up -d
+services:
+  prometheus:
+    image: prom/prometheus:v2.53.2          # fixed version (LTS line) – same result every time
+    container_name: prometheus
+    restart: unless-stopped                 # comes back after a reboot of svc01
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=15d   # keep 15 days of history, then delete the oldest
+    ports:
+      - "9090:9090"                         # Prometheus web page: http://192.168.60.40:9090
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro   # our list of servers (read-only)
+      - prom-data:/prometheus               # the history – kept when the container is recreated
+
+volumes:
+  prom-data: {}
