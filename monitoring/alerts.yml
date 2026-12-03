@@ -1,0 +1,40 @@
+# alerts.yml – Prometheus alert rules (Phase 5A · Lab 5)
+# "for:" = the problem must last this long before the alert fires (no alarm for a 10-second blip)
+groups:
+  - name: lab-servers
+    rules:
+      - alert: ServerDown
+        expr: up{job="node"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.host }} is down"
+          description: "Prometheus has not reached {{ $labels.instance }} for 1 minute."
+
+      - alert: DiskAlmostFull
+        expr: 100 - node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"} * 100 > 85
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.host }} disk is {{ $value | printf \"%.0f\" }}% full"
+          description: "Root disk (/) on {{ $labels.host }} is over 85 %."
+
+      - alert: HighCPU
+        expr: 100 - avg by(host) (rate(node_cpu_seconds_total{mode="idle"}[2m])) * 100 > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.host }} CPU is {{ $value | printf \"%.0f\" }}%"
+          description: "CPU on {{ $labels.host }} has been over 80 % for 5 minutes."
+
+      - alert: HighMemory
+        expr: (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100 > 90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.host }} RAM is {{ $value | printf \"%.0f\" }}% used"
+          description: "RAM on {{ $labels.host }} has been over 90 % for 5 minutes."

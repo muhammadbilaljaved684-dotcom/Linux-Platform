@@ -1,4 +1,4 @@
-# docker-compose.yml – Prometheus + Grafana on svc01 (Phase 5A · Labs 3 and 4)
+# docker-compose.yml – Prometheus + Grafana + Alertmanager on svc01 (Phase 5A · Labs 3, 4, 5)
 # Run on svc01:  cd ~/monitoring && sudo docker compose up -d
 # Grafana's admin password is NOT in this file: it comes from ~/monitoring/.env (never on GitHub):
 #   echo "GF_ADMIN_PASSWORD=choose-your-own" > .env
@@ -14,6 +14,7 @@ services:
       - "9090:9090"                         # Prometheus web page: http://192.168.60.40:9090
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro   # our list of servers (read-only)
+      - ./alerts.yml:/etc/prometheus/alerts.yml:ro           # alert rules (Lab 5)
       - prom-data:/prometheus               # the history – kept when the container is recreated
 
   grafana:
@@ -31,6 +32,17 @@ services:
       - grafana-data:/var/lib/grafana       # dashboards and users survive restarts
     depends_on:
       - prometheus
+
+  alertmanager:
+    image: prom/alertmanager:v0.27.0        # fixed version
+    container_name: alertmanager
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+    ports:
+      - "9093:9093"                         # Alertmanager web page: http://192.168.60.40:9093
+    volumes:
+      - ./alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
 
 volumes:
   prom-data: {}

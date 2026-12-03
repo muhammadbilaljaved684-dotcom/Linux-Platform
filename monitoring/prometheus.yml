@@ -1,7 +1,15 @@
 # prometheus.yml – what Prometheus pulls, and how often (Phase 5A · Lab 3)
 global:
   scrape_interval: 15s        # visit every page every 15 seconds
-  evaluation_interval: 15s    # check alert rules every 15 seconds (rules come in Lab 5)
+  evaluation_interval: 15s    # check the alert rules every 15 seconds
+
+rule_files:
+  - /etc/prometheus/alerts.yml   # Lab 5: when to raise an alert
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]   # Lab 5: where to send alerts
 
 scrape_configs:
   - job_name: prometheus      # Prometheus watches itself
