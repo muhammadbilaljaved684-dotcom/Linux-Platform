@@ -26,7 +26,7 @@ echo; echo "== 3. SSH SETTINGS (what sshd really uses) =="
 SSHD=$(sshd -T 2>/dev/null)
 echo "$SSHD" | grep -E '^(permitrootlogin|passwordauthentication|pubkeyauthentication|kbdinteractiveauthentication|maxauthtries|x11forwarding|allowusers) ' | sed 's/^/  /'
 echo "$SSHD" | grep -q '^passwordauthentication no' && echo "  GOOD: passwords off (keys only)" || echo "  BAD: password login allowed – can be guessed"
-echo "$SSHD" | grep -qE '^permitrootlogin (no|prohibit-password)' && echo "  GOOD: root can't log in with a password" || echo "  BAD: root may log in"
+echo "$SSHD" | grep -qE '^permitrootlogin (no|prohibit-password|without-password)' && echo "  GOOD: root can't log in with a password" || echo "  BAD: root may log in with a password"
 
 echo; echo "== 4. PATCHES =="
 apt-get -s upgrade 2>/dev/null | grep -c '^Inst' | xargs echo "  packages waiting:"
