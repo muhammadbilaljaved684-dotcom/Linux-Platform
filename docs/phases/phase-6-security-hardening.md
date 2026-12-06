@@ -16,6 +16,7 @@
 | 6.2 | Install waiting security updates · `unattended-upgrades` on | 0 security updates waiting |
 | 6.3 | SSH: keys only, `PermitRootLogin no`, `AllowUsers` | password login refused, key login works |
 | 6.4 | ufw per server: default deny + only the allowed arrows | `nc -zv` – allowed ports open, others closed |
+| 6.4b | Egress control: Squid forward proxy on gw01 with a website allow-list (apt, GitHub, Gmail) – other servers reach the internet only through it | an allowed site works, a random site is DENIED and logged |
 | 6.5 | fail2ban on gw01 | an address blocked after 5 wrong logins |
 | 6.6 | auditd: who deleted a log / changed sudoers → copy to stor01 | `ausearch` shows the user |
 | 6.7 | Lynis again + ports = allowed list + GLPI Change closed | score **after** |
@@ -27,3 +28,7 @@
 ## Host firewall vs AWS Security Group
 
 ![Host firewall (ufw) vs AWS Security Group](../images/phase-6/01-host-firewall-vs-security-group.png)
+
+## Firewall vs proxy
+
+![Firewall vs forward and reverse proxy](../images/phase-6/02-firewall-vs-proxy.png)

@@ -12,6 +12,7 @@ We run a small Linux environment of 5 Ubuntu 22.04 servers: a gateway/jump host,
 | 2 | **Patch management:** install outstanding security updates, reboot where required, confirm automatic updates, explain any server that fell behind | 6.2 |
 | 3 | **SSH hardening:** keys only, no password login, no root login, named users only | 6.3 |
 | 4 | **Host firewall:** default-deny; only needed ports, only from the hosts that need them | 6.4 |
+| 4b | **Egress control:** servers reach the internet only through a forward proxy with an allow-list of required sites; denied requests are logged | 6.4b |
 | 5 | **Brute-force protection:** fail2ban on the jump host | 6.5 |
 | 6 | **Audit logging:** auditd on critical files (sudoers, SSH config, backups), forwarded to the log server | 6.6 |
 | 7 | **Verification:** baseline and Lynis again, show the improvement | 6.7 |
