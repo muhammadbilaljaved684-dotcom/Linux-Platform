@@ -32,3 +32,9 @@
 ## Firewall vs proxy
 
 ![Firewall vs forward and reverse proxy](../images/phase-6/02-firewall-vs-proxy.png)
+
+## Network guard vs server guard
+
+![Three layers – AWS vs lab](../images/phase-6/03-three-layers-aws-vs-lab.png)
+
+![Lab today: one zone – later: two zones](../images/phase-6/04-lab-one-zone-vs-two-zones.png)
