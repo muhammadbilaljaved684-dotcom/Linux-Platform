@@ -23,3 +23,7 @@
 **Safety rule:** VMware snapshot first, and keep the server's VMware console open while changing SSH or the firewall.
 
 **AWS twin:** security groups (= ufw rules) · Systems Manager Patch Manager (= unattended-upgrades) · CloudTrail (= auditd for the cloud account) · Inspector (= Lynis / OpenVAS).
+
+## Host firewall vs AWS Security Group
+
+![Host firewall (ufw) vs AWS Security Group](../images/phase-6/01-host-firewall-vs-security-group.png)
