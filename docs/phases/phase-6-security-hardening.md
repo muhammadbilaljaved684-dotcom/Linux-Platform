@@ -4,6 +4,8 @@
 
 ![Phase 6 – story, architecture and steps](../images/phase-6/00-phase-6-story-architecture.png)
 
+**Client brief (Upwork style):** [phase-6-client-brief.md](phase-6-client-brief.md)
+
 **Ticket #19 (Sara):** "A customer's security questionnaire asks: which ports are open, who can log in and how, are patches applied, and can we prove who changed what? Today we can't answer any of it."
 
 **Goal:** every server allows only what it needs · SSH by key only, no root login · security patches install by themselves · a permanent record of logins and changes · a security score before → after.
