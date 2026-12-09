@@ -46,4 +46,4 @@ groups:
           severity: critical
         annotations:
           summary: "{{ $labels.host }} RAID {{ $labels.device }} is degraded"
-          description: "{{ $value }} disk(s) missing from {{ $labels.device }} on {{ $labels.host }} – replace the disk (Phase 2B runbook)."
+          description: "{{ $value }} disk(s) missing from {{ $labels.device }} on {{ $labels.host }} – replace the disk (Phase 8A runbook)."

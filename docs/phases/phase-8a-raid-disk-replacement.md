@@ -1,6 +1,6 @@
-# Phase 2B – Software RAID and a disk replacement ("remote hands" drill)
+# Phase 8A – Software RAID and a disk replacement ("remote hands" drill)
 
-**Why this phase:** job ads for data-centre and field engineers (e.g. DDN storage "remote hands" via Park Place, HPC storage roles) ask for RAID, NAS/SAN, disk swaps, ESD and rack-and-stack. This phase practises the software side of a disk replacement on stor01 and connects it to the monitoring from Phase 5A.
+**Why this phase:** job ads for data-centre and field engineers (e.g. DDN storage "remote hands" via Park Place, HPC storage roles) ask for RAID, NAS/SAN, disk swaps, ESD and rack-and-stack. It sits next to Phase 8 (acceptance tests and disaster drill) – a dead disk is a disaster drill – and builds on what is already running: stor01 (Phase 2), NFS, Prometheus and email alerts (Phase 5A). It practises the software side of a disk replacement on stor01 and connects it to the monitoring from Phase 5A.
 
 ## Client brief (Upwork style)
 
@@ -10,12 +10,12 @@ Our file and log server (stor01) keeps all central logs and backups on a single 
 
 | # | Scope | Step |
 |---|---|---|
-| 1 | Add 3 extra disks to stor01 (VMware) and build a software RAID 5 with `mdadm` | 2B.1 |
-| 2 | Create a filesystem on it, mount it at boot, put a test share on it (NFS, like a NAS) | 2B.2 |
-| 3 | Monitoring: RAID state visible in Prometheus, alert `RaidDegraded` emails when a disk drops out | 2B.3 |
-| 4 | Failure drill: mark one disk failed, prove the data is still readable, receive the alert | 2B.4 |
-| 5 | Replacement: remove the failed disk, add a new one, watch the rebuild to 100 %, alert resolves | 2B.5 |
-| 6 | Runbook: the disk-swap procedure in plain steps (identify → confirm with remote support → ESD → swap → verify rebuild → close ticket) | 2B.6 |
+| 1 | Add 3 extra disks to stor01 (VMware) and build a software RAID 5 with `mdadm` | 8A.1 |
+| 2 | Create a filesystem on it, mount it at boot, put a test share on it (NFS, like a NAS) | 8A.2 |
+| 3 | Monitoring: RAID state visible in Prometheus, alert `RaidDegraded` emails when a disk drops out | 8A.3 |
+| 4 | Failure drill: mark one disk failed, prove the data is still readable, receive the alert | 8A.4 |
+| 5 | Replacement: remove the failed disk, add a new one, watch the rebuild to 100 %, alert resolves | 8A.5 |
+| 6 | Runbook: the disk-swap procedure in plain steps (identify → confirm with remote support → ESD → swap → verify rebuild → close ticket) | 8A.6 |
 
 **Deliverables:** RAID 5 on stor01 that survives a reboot · `RaidDegraded` alert with FIRING and RESOLVED emails · screenshots of `/proc/mdstat` before, during and after the rebuild · disk-replacement runbook · GLPI ticket for the "failed disk".
 
@@ -40,20 +40,20 @@ Our file and log server (stor01) keeps all central logs and backups on a single 
 
 | Step | Where | Command | What it tells us |
 |---|---|---|---|
-| 2B.1 | VMware | stor01 → Settings → Add → Hard Disk ×3 (2 GB each) · take a snapshot | 3 new empty disks |
+| 8A.1 | VMware | stor01 → Settings → Add → Hard Disk ×3 (2 GB each) · take a snapshot | 3 new empty disks |
 | | stor01 | `lsblk` | the new disks, e.g. `sdb sdc sdd`, no partitions |
 | | stor01 | `sudo apt install -y mdadm` · `sudo mdadm --create /dev/md0 --level=5 --raid-devices=3 /dev/sdb /dev/sdc /dev/sdd` | RAID 5 starts building |
 | | stor01 | `cat /proc/mdstat` | `md0 : active raid5 … [3/3] [UUU]` = 3 of 3 disks up |
-| 2B.2 | stor01 | `sudo mkfs.ext4 /dev/md0` · `sudo mkdir -p /srv/raid` · `sudo mount /dev/md0 /srv/raid` | usable space ≈ 2 of the 3 disks |
+| 8A.2 | stor01 | `sudo mkfs.ext4 /dev/md0` · `sudo mkdir -p /srv/raid` · `sudo mount /dev/md0 /srv/raid` | usable space ≈ 2 of the 3 disks |
 | | stor01 | `sudo mdadm --detail --scan | sudo tee -a /etc/mdadm/mdadm.conf` · `sudo update-initramfs -u` · add `/dev/md0 /srv/raid ext4 defaults,nofail 0 2` to `/etc/fstab` | RAID and mount come back after reboot |
-| 2B.3 | svc01 | update `alerts.yml` from GitHub, restart Prometheus | rule `RaidDegraded` listed on `localhost:9090/alerts` |
+| 8A.3 | svc01 | update `alerts.yml` from GitHub, restart Prometheus | rule `RaidDegraded` listed on `localhost:9090/alerts` |
 | | Prometheus | query `node_md_disks{host="stor01"}` | active 3 · failed 0 |
-| 2B.4 | stor01 | write a test file, then `sudo mdadm /dev/md0 --fail /dev/sdc` | `/proc/mdstat` shows `[3/2] [U_U]` – degraded, file still readable |
+| 8A.4 | stor01 | write a test file, then `sudo mdadm /dev/md0 --fail /dev/sdc` | `/proc/mdstat` shows `[3/2] [U_U]` – degraded, file still readable |
 | | browser / mail | `localhost:9090/alerts` · inbox | RaidDegraded FIRING → email |
-| 2B.5 | stor01 | `sudo mdadm /dev/md0 --remove /dev/sdc` · (VMware: replace the disk, or reuse it) · `sudo mdadm /dev/md0 --add /dev/sdc` | rebuild starts |
+| 8A.5 | stor01 | `sudo mdadm /dev/md0 --remove /dev/sdc` · (VMware: replace the disk, or reuse it) · `sudo mdadm /dev/md0 --add /dev/sdc` | rebuild starts |
 | | stor01 | `watch cat /proc/mdstat` | `recovery = 37.5% … finish=…` → back to `[UUU]` |
 | | mail | inbox | RaidDegraded RESOLVED |
-| 2B.6 | GitHub | runbook + GLPI ticket | the procedure a field technician follows |
+| 8A.6 | GitHub | runbook + GLPI ticket | the procedure a field technician follows |
 
 ## Words
 
