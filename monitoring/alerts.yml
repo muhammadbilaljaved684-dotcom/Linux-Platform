@@ -38,3 +38,12 @@ groups:
         annotations:
           summary: "{{ $labels.host }} RAM is {{ $value | printf \"%.0f\" }}% used"
           description: "RAM on {{ $labels.host }} has been over 90 % for 5 minutes."
+
+      - alert: RaidDegraded
+        expr: node_md_disks_required - ignoring(state) node_md_disks{state="active"} > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.host }} RAID {{ $labels.device }} is degraded"
+          description: "{{ $value }} disk(s) missing from {{ $labels.device }} on {{ $labels.host }} – replace the disk (Phase 2B runbook)."
